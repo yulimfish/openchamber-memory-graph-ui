@@ -8,32 +8,33 @@ import {
 
 describe("isAllowedUpstreamRequest", () => {
   test("allows only required methods for supported endpoints", () => {
-    expect(isAllowedUpstreamRequest("GET", "/api/stats")).toBe(true);
-    expect(isAllowedUpstreamRequest("GET", "/api/tags")).toBe(true);
-    expect(isAllowedUpstreamRequest("GET", "/api/memories")).toBe(true);
-    expect(isAllowedUpstreamRequest("GET", "/api/search")).toBe(true);
-    expect(isAllowedUpstreamRequest("GET", "/api/user-profile")).toBe(true);
-    expect(isAllowedUpstreamRequest("POST", "/api/memories")).toBe(true);
-    expect(isAllowedUpstreamRequest("POST", "/api/memories/bulk-delete")).toBe(true);
-    expect(isAllowedUpstreamRequest("POST", "/api/memories/merge")).toBe(true);
-    expect(isAllowedUpstreamRequest("POST", "/api/memories/abc/pin")).toBe(true);
-    expect(isAllowedUpstreamRequest("POST", "/api/memories/abc/unpin")).toBe(true);
-    expect(isAllowedUpstreamRequest("POST", "/api/cleanup")).toBe(true);
-    expect(isAllowedUpstreamRequest("POST", "/api/deduplicate")).toBe(true);
-    expect(isAllowedUpstreamRequest("POST", "/api/user-profile/refresh")).toBe(true);
-    expect(isAllowedUpstreamRequest("PUT", "/api/memories/abc")).toBe(true);
-    expect(isAllowedUpstreamRequest("DELETE", "/api/memories/abc")).toBe(true);
-    expect(isAllowedUpstreamRequest("PATCH", "/api/user-profile/item")).toBe(true);
-    expect(isAllowedUpstreamRequest("POST", "/api/migration/run")).toBe(false);
-    expect(isAllowedUpstreamRequest("PUT", "/api/memories")).toBe(false);
+    expect(isAllowedUpstreamRequest("GET", "/api/v2/stats")).toBe(true);
+    expect(isAllowedUpstreamRequest("GET", "/api/v2/tags")).toBe(true);
+    expect(isAllowedUpstreamRequest("GET", "/api/v2/memories")).toBe(true);
+    expect(isAllowedUpstreamRequest("GET", "/api/v2/search")).toBe(true);
+    expect(isAllowedUpstreamRequest("GET", "/api/v2/user-profile")).toBe(true);
+    expect(isAllowedUpstreamRequest("POST", "/api/v2/memories")).toBe(true);
+    expect(isAllowedUpstreamRequest("POST", "/api/v2/memories/bulk-delete")).toBe(true);
+    expect(isAllowedUpstreamRequest("POST", "/api/v2/memories/merge")).toBe(true);
+    expect(isAllowedUpstreamRequest("POST", "/api/v2/memories/abc/pin")).toBe(true);
+    expect(isAllowedUpstreamRequest("POST", "/api/v2/memories/abc/unpin")).toBe(true);
+    expect(isAllowedUpstreamRequest("POST", "/api/v2/cleanup")).toBe(true);
+    expect(isAllowedUpstreamRequest("POST", "/api/v2/deduplicate")).toBe(true);
+    expect(isAllowedUpstreamRequest("POST", "/api/v2/user-profile/refresh")).toBe(true);
+    expect(isAllowedUpstreamRequest("PUT", "/api/v2/memories/abc")).toBe(true);
+    expect(isAllowedUpstreamRequest("DELETE", "/api/v2/memories/abc")).toBe(true);
+    expect(isAllowedUpstreamRequest("PATCH", "/api/v2/user-profile/item")).toBe(true);
+    expect(isAllowedUpstreamRequest("POST", "/api/v2/migration/run")).toBe(false);
+    expect(isAllowedUpstreamRequest("PUT", "/api/v2/memories")).toBe(false);
+    expect(isAllowedUpstreamRequest("GET", "/api/stats")).toBe(false);
   });
 
   test("rejects alternate origins and traversal attempts", () => {
-    expect(isAllowedUpstreamRequest("GET", "https://example.test/api/stats")).toBe(false);
-    expect(isAllowedUpstreamRequest("GET", "//example.test/api/stats")).toBe(false);
-    expect(isAllowedUpstreamRequest("GET", "/../api/stats")).toBe(false);
-    expect(isAllowedUpstreamRequest("GET", "/api/%2e%2e/stats")).toBe(false);
-    expect(isAllowedUpstreamRequest("GET", "/api/memories%2f..%2fstats")).toBe(false);
+    expect(isAllowedUpstreamRequest("GET", "https://example.test/api/v2/stats")).toBe(false);
+    expect(isAllowedUpstreamRequest("GET", "//example.test/api/v2/stats")).toBe(false);
+    expect(isAllowedUpstreamRequest("GET", "/../api/v2/stats")).toBe(false);
+    expect(isAllowedUpstreamRequest("GET", "/api/v2/%2e%2e/stats")).toBe(false);
+    expect(isAllowedUpstreamRequest("GET", "/api/v2/memories%2f..%2fstats")).toBe(false);
   });
 });
 
@@ -55,13 +56,13 @@ test("forwards an allowlisted request with the dedicated upstream token", async 
 
   const response = await proxy.request({
     method: "GET",
-    pathname: "/api/memories",
+    pathname: "/api/v2/memories",
     query: new URLSearchParams({ page: "1", pageSize: "2" }),
   });
 
   expect(requests).toHaveLength(1);
   expect(requests[0]?.url).toBe(
-    "http://127.0.0.1:4747/api/memories?page=1&pageSize=2",
+    "http://127.0.0.1:4747/api/v2/memories?page=1&pageSize=2",
   );
   expect(requests[0]?.headers.get("x-opencode-mem-token")).toBe(
     "upstream-test-token",
@@ -83,7 +84,7 @@ test("rejects malformed mutation bodies before calling upstream", async () => {
   await expect(
     proxy.request({
       method: "POST",
-      pathname: "/api/memories",
+      pathname: "/api/v2/memories",
       body: "not-json",
     }),
   ).rejects.toEqual(
@@ -100,7 +101,7 @@ test("maps an upstream timeout to a stable error", async () => {
   });
 
   await expect(
-    proxy.request({ method: "GET", pathname: "/api/stats" }),
+    proxy.request({ method: "GET", pathname: "/api/v2/stats" }),
   ).rejects.toEqual(
     new ProxyRequestError(
       "UPSTREAM_TIMEOUT",
@@ -120,7 +121,7 @@ test("preserves upstream error statuses and JSON bodies", async () => {
       readToken: () => "upstream-test-token",
     });
 
-    await expect(proxy.request({ method: "GET", pathname: "/api/stats" })).resolves.toEqual({
+    await expect(proxy.request({ method: "GET", pathname: "/api/v2/stats" })).resolves.toEqual({
       status,
       body: '{"success":false}',
       contentType: "application/json",
@@ -137,7 +138,7 @@ test("maps an unavailable upstream to a stable error", async () => {
   });
 
   await expect(
-    proxy.request({ method: "GET", pathname: "/api/stats" }),
+    proxy.request({ method: "GET", pathname: "/api/v2/stats" }),
   ).rejects.toEqual(
     new ProxyRequestError(
       "UPSTREAM_UNAVAILABLE",
@@ -165,7 +166,7 @@ test("strips embedding vectors from profile responses before the host sees them"
     readToken: () => "upstream-test-token",
   });
 
-  const response = await proxy.request({ method: "GET", pathname: "/api/user-profile" });
+  const response = await proxy.request({ method: "GET", pathname: "/api/v2/user-profile" });
 
   const parsed = JSON.parse(response.body) as {
     success: boolean;
@@ -185,14 +186,14 @@ test("strips embedding vectors from profile responses before the host sees them"
 
 test("stripProfileVectors leaves other routes, error envelopes, and bad JSON untouched", () => {
   const vectors = '{"success":true,"data":{"profileData":{"preferences":[{"centroid":[1]}]}}}';
-  expect(stripProfileVectors("/api/memories", vectors)).toBe(vectors);
-  expect(stripProfileVectors("/api/user-profile", '{"success":false,"error":"Unauthorized"}')).toBe(
+  expect(stripProfileVectors("/api/v2/memories", vectors)).toBe(vectors);
+  expect(stripProfileVectors("/api/v2/user-profile", '{"success":false,"error":"Unauthorized"}')).toBe(
     '{"success":false,"error":"Unauthorized"}',
   );
-  expect(stripProfileVectors("/api/user-profile", "not-json")).toBe("not-json");
+  expect(stripProfileVectors("/api/v2/user-profile", "not-json")).toBe("not-json");
   const noVectors = '{"success":true,"data":{"profileData":{"preferences":[{"confidence":1}]}}}';
-  expect(stripProfileVectors("/api/user-profile", noVectors)).toBe(noVectors);
-  expect(stripProfileVectors("/api/user-profile/refresh", vectors)).toBe(
+  expect(stripProfileVectors("/api/v2/user-profile", noVectors)).toBe(noVectors);
+  expect(stripProfileVectors("/api/v2/user-profile/refresh", vectors)).toBe(
     '{"success":true,"data":{"profileData":{"preferences":[{}]}}}',
   );
 });
@@ -206,7 +207,7 @@ test("does not mark JSON-like upstream media types as JSON", async () => {
     readToken: () => "upstream-test-token",
   });
 
-  await expect(proxy.request({ method: "GET", pathname: "/api/stats" })).resolves.toEqual({
+  await expect(proxy.request({ method: "GET", pathname: "/api/v2/stats" })).resolves.toEqual({
     status: 200,
     body: "callback({})",
     contentType: undefined,

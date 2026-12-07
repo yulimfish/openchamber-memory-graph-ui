@@ -29,7 +29,7 @@ test("decodes a successful memory list response", async () => {
   expect(requests).toEqual([
     {
       method: "GET",
-      path: "/memory-api/api/memories",
+      path: "/memory-api/api/v2/memories",
       query: { page: "1", pageSize: "2", includePrompts: "true" },
     },
   ]);
@@ -114,8 +114,8 @@ test("sends explicit tags and stats requests", async () => {
   await api.getStats();
 
   expect(requests).toEqual([
-    { method: "GET", path: "/memory-api/api/tags" },
-    { method: "GET", path: "/memory-api/api/stats" },
+    { method: "GET", path: "/memory-api/api/v2/tags" },
+    { method: "GET", path: "/memory-api/api/v2/stats" },
   ]);
 });
 
@@ -131,7 +131,7 @@ test("filters list requests by tag parameter", async () => {
   expect(requests).toEqual([
     {
       method: "GET",
-      path: "/memory-api/api/memories",
+      path: "/memory-api/api/v2/memories",
       query: { page: "1", pageSize: "20", includePrompts: "true", tag: "opencode_project_example" },
     },
   ]);
@@ -156,23 +156,23 @@ test("sends explicit mutation requests only", async () => {
   expect(requests).toEqual([
     {
       method: "POST",
-      path: "/memory-api/api/memories",
+      path: "/memory-api/api/v2/memories",
       body: '{"containerTag":"project-example","content":"Example"}',
     },
     {
       method: "GET",
-      path: "/memory-api/api/search",
+      path: "/memory-api/api/v2/search",
       query: { q: "example", page: "2", pageSize: "5", tag: "project-example" },
     },
-    { method: "PUT", path: "/memory-api/api/memories/memory-1", body: '{"content":"Updated"}' },
-    { method: "POST", path: "/memory-api/api/memories/bulk-delete", body: '{"ids":["memory-1","memory-2"]}' },
-    { method: "POST", path: "/memory-api/api/memories/memory-1/pin" },
-    { method: "POST", path: "/memory-api/api/memories/memory-1/unpin" },
-    { method: "DELETE", path: "/memory-api/api/memories/memory-1" },
-    { method: "POST", path: "/memory-api/api/cleanup" },
-    { method: "POST", path: "/memory-api/api/deduplicate" },
-    { method: "GET", path: "/memory-api/api/user-profile" },
-    { method: "POST", path: "/memory-api/api/user-profile/refresh" },
+    { method: "PUT", path: "/memory-api/api/v2/memories/memory-1", body: '{"content":"Updated"}' },
+    { method: "POST", path: "/memory-api/api/v2/memories/bulk-delete", body: '{"ids":["memory-1","memory-2"]}' },
+    { method: "POST", path: "/memory-api/api/v2/memories/memory-1/pin" },
+    { method: "POST", path: "/memory-api/api/v2/memories/memory-1/unpin" },
+    { method: "DELETE", path: "/memory-api/api/v2/memories/memory-1" },
+    { method: "POST", path: "/memory-api/api/v2/cleanup" },
+    { method: "POST", path: "/memory-api/api/v2/deduplicate" },
+    { method: "GET", path: "/memory-api/api/v2/user-profile" },
+    { method: "POST", path: "/memory-api/api/v2/user-profile/refresh" },
   ]);
 });
 

@@ -157,13 +157,13 @@ export function createMemoryApi(host: ServiceHost): MemoryApi {
     getMemories: (input) =>
       request({
         method: "GET",
-        path: "/memory-api/api/memories",
+        path: "/memory-api/api/v2/memories",
         query: query(input),
       }),
     searchMemories: (input) =>
       request({
         method: "GET",
-        path: "/memory-api/api/search",
+        path: "/memory-api/api/v2/search",
         query: query({
           q: input.query,
           page: input.page,
@@ -171,19 +171,19 @@ export function createMemoryApi(host: ServiceHost): MemoryApi {
           tag: input.tag,
         }),
       }),
-    getTags: () => request({ method: "GET", path: "/memory-api/api/tags" }),
-    getStats: () => request({ method: "GET", path: "/memory-api/api/stats" }),
+    getTags: () => request({ method: "GET", path: "/memory-api/api/v2/tags" }),
+    getStats: () => request({ method: "GET", path: "/memory-api/api/v2/stats" }),
     createMemory: (input) =>
-      request({ method: "POST", path: "/memory-api/api/memories", body: JSON.stringify(input) }),
+      request({ method: "POST", path: "/memory-api/api/v2/memories", body: JSON.stringify(input) }),
     updateMemory: (id, input) =>
-      request({ method: "PUT", path: `/memory-api/api/memories/${encodeURIComponent(id)}`, body: JSON.stringify(input) }),
-    deleteMemory: (id) => request({ method: "DELETE", path: `/memory-api/api/memories/${encodeURIComponent(id)}` }),
-    bulkDelete: (ids) => request({ method: "POST", path: "/memory-api/api/memories/bulk-delete", body: JSON.stringify({ ids }) }),
-    pinMemory: (id) => request({ method: "POST", path: `/memory-api/api/memories/${encodeURIComponent(id)}/pin` }),
-    unpinMemory: (id) => request({ method: "POST", path: `/memory-api/api/memories/${encodeURIComponent(id)}/unpin` }),
-    cleanup: () => request({ method: "POST", path: "/memory-api/api/cleanup" }),
-    deduplicate: () => request({ method: "POST", path: "/memory-api/api/deduplicate" }),
-    getUserProfile: () => request({ method: "GET", path: "/memory-api/api/user-profile" }),
-    refreshUserProfile: () => request({ method: "POST", path: "/memory-api/api/user-profile/refresh" }),
+      request({ method: "PUT", path: `/memory-api/api/v2/memories/${encodeURIComponent(id)}`, body: JSON.stringify(input) }),
+    deleteMemory: (id) => request({ method: "DELETE", path: `/memory-api/api/v2/memories/${encodeURIComponent(id)}` }),
+    bulkDelete: (ids) => request({ method: "POST", path: "/memory-api/api/v2/memories/bulk-delete", body: JSON.stringify({ ids }) }),
+    pinMemory: (id) => request({ method: "POST", path: `/memory-api/api/v2/memories/${encodeURIComponent(id)}/pin` }),
+    unpinMemory: (id) => request({ method: "POST", path: `/memory-api/api/v2/memories/${encodeURIComponent(id)}/unpin` }),
+    cleanup: () => request({ method: "POST", path: "/memory-api/api/v2/cleanup" }),
+    deduplicate: () => request({ method: "POST", path: "/memory-api/api/v2/deduplicate" }),
+    getUserProfile: () => request({ method: "GET", path: "/memory-api/api/v2/user-profile" }),
+    refreshUserProfile: () => request({ method: "POST", path: "/memory-api/api/v2/user-profile/refresh" }),
   };
 }
