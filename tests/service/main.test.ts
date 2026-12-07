@@ -43,7 +43,7 @@ test("forwards only authenticated memory API requests to the proxy", async () =>
   await service.start();
 
   try {
-    const response = await fetch(`${service.url}/memory-api/api/memories`, {
+    const response = await fetch(`${service.url}/memory-api/api/v2/memories`, {
       method: "POST",
       headers: {
         Authorization: "Bearer test-service-token",
@@ -57,7 +57,7 @@ test("forwards only authenticated memory API requests to the proxy", async () =>
     expect(requests).toEqual([
       {
         method: "POST",
-        pathname: "/api/memories",
+        pathname: "/api/v2/memories",
         body: '{"content":"example"}',
       },
     ]);
@@ -79,7 +79,7 @@ test("rejects memory API bodies larger than 2 MiB", async () => {
   await service.start();
 
   try {
-    const response = await fetch(`${service.url}/memory-api/api/memories`, {
+    const response = await fetch(`${service.url}/memory-api/api/v2/memories`, {
       method: "POST",
       headers: {
         Authorization: "Bearer test-service-token",
@@ -114,7 +114,7 @@ test("allows zero-byte mutation requests", async () => {
   await service.start();
 
   try {
-    const response = await fetch(`${service.url}/memory-api/api/cleanup`, {
+    const response = await fetch(`${service.url}/memory-api/api/v2/cleanup`, {
       method: "POST",
       headers: { Authorization: "Bearer test-service-token" },
     });
@@ -141,7 +141,7 @@ test("rejects chunked GET bodies before the proxy", async () => {
   await service.start();
 
   try {
-    const url = new URL(`${service.url}/memory-api/api/stats`);
+    const url = new URL(`${service.url}/memory-api/api/v2/stats`);
     const response = await new Promise<{ status: number; body: string }>((resolve, reject) => {
       const request = httpRequest(
         {

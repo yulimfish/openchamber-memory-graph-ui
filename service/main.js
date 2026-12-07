@@ -22,15 +22,15 @@ class ProxyRequestError extends Error {
   }
 }
 var ALLOWED_ROUTES = [
-  ["GET", /^\/api\/(?:stats|tags|memories|search|user-profile)$/],
-  ["POST", /^\/api\/(?:memories|memories\/bulk-delete|memories\/merge|cleanup|deduplicate|user-profile\/refresh)$/],
-  ["POST", /^\/api\/memories\/[^/%?#]+\/(?:pin|unpin)$/],
-  ["PUT", /^\/api\/memories\/[^/%?#]+$/],
-  ["DELETE", /^\/api\/memories\/[^/%?#]+$/],
-  ["PATCH", /^\/api\/user-profile\/item$/]
+  ["GET", /^\/api\/v2\/(?:stats|tags|memories|search|user-profile)$/],
+  ["POST", /^\/api\/v2\/(?:memories|memories\/bulk-delete|memories\/merge|cleanup|deduplicate|user-profile\/refresh)$/],
+  ["POST", /^\/api\/v2\/memories\/[^/%?#]+\/(?:pin|unpin)$/],
+  ["PUT", /^\/api\/v2\/memories\/[^/%?#]+$/],
+  ["DELETE", /^\/api\/v2\/memories\/[^/%?#]+$/],
+  ["PATCH", /^\/api\/v2\/user-profile\/item$/]
 ];
 function hasUnsafePathSyntax(pathname) {
-  return !pathname.startsWith("/api/") || pathname.includes("?") || pathname.includes("#") || pathname.includes("\\") || pathname.includes("//") || pathname.split("/").some((segment) => segment === "." || segment === "..") || ENCODED_PATH_ESCAPE.test(pathname);
+  return !pathname.startsWith("/api/v2/") || pathname.includes("?") || pathname.includes("#") || pathname.includes("\\") || pathname.includes("//") || pathname.split("/").some((segment) => segment === "." || segment === "..") || ENCODED_PATH_ESCAPE.test(pathname);
 }
 function isAllowedUpstreamRequest(method, pathname) {
   if (hasUnsafePathSyntax(pathname)) {
@@ -63,7 +63,7 @@ function isTimeout(error) {
 function isJsonContentType(contentType) {
   return contentType?.split(";", 1)[0]?.trim().toLowerCase() === "application/json";
 }
-var PROFILE_API_PATH = /^\/api\/user-profile(?:\/|$)/;
+var PROFILE_API_PATH = /^\/api\/v2\/user-profile(?:\/|$)/;
 var PROFILE_SECTIONS = ["preferences", "patterns", "workflows"];
 var PROFILE_VECTOR_FIELDS = ["centroid", "anchor"];
 function stripProfileVectors(pathname, body) {
